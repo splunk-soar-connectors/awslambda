@@ -98,20 +98,30 @@ class AwsLambdaConnector(BaseConnector):
             try:
                 boto_func = getattr(self._client, method)
             except AttributeError:
-                return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), None)
+                return RetVal(
+                    action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), None
+                )
             try:
                 resp_json = boto_func(**kwargs)
                 if empty_payload:
                     resp_json["Payload"] = {"body": "", "statusCode": resp_json["StatusCode"]}
             except Exception as e:
                 exception_message = e.args[0].strip()
-                return RetVal(action_result.set_status(phantom.APP_ERROR, "boto3 call to Lambda failed", exception_message), None)
+                return RetVal(
+                    action_result.set_status(
+                        phantom.APP_ERROR, "boto3 call to Lambda failed", exception_message
+                    ),
+                    None,
+                )
         else:
             try:
                 paginator = self._client.get_paginator(method)
                 resp_json = paginator.paginate(**kwargs)
             except Exception as e:
-                return RetVal(action_result.set_status(phantom.APP_ERROR, "boto3 call to Lambda failed", e), None)
+                return RetVal(
+                    action_result.set_status(phantom.APP_ERROR, "boto3 call to Lambda failed", e),
+                    None,
+                )
 
         return phantom.APP_SUCCESS, self._sanitize_data(resp_json)
 
@@ -136,7 +146,9 @@ class AwsLambdaConnector(BaseConnector):
 
                 self.save_progress("Using temporary assume role credentials for action")
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, f"Failed to get temporary credentials:{e}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Failed to get temporary credentials:{e}"
+                )
 
         try:
             if self._access_key and self._secret_key:
@@ -153,13 +165,17 @@ class AwsLambdaConnector(BaseConnector):
                 self.debug_print("Creating boto3 client without API keys")
                 self._client = client("lambda", region_name=self._region, config=boto_config)
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"Could not create boto3 client: {e}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Could not create boto3 client: {e}"
+            )
 
         return phantom.APP_SUCCESS
 
     def _handle_test_connectivity(self, param):
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         self.save_progress("Querying AWS to check credentials")
 
@@ -183,7 +199,9 @@ class AwsLambdaConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client(action_result, param):
             return action_result.get_status()
@@ -205,7 +223,9 @@ class AwsLambdaConnector(BaseConnector):
             try:
                 args["ClientContext"] = base64.b64encode(str(client_context)).decode("utf-8")
             except TypeError:  # py3
-                args["ClientContext"] = base64.b64encode(client_context.encode("UTF-8")).decode("utf-8")
+                args["ClientContext"] = base64.b64encode(client_context.encode("UTF-8")).decode(
+                    "utf-8"
+                )
         if payload:
             args["Payload"] = payload
         if qualifier:
@@ -215,7 +235,9 @@ class AwsLambdaConnector(BaseConnector):
             empty_payload = True
 
         # make boto3 call
-        ret_val, response = self._make_boto_call(action_result, "invoke", False, empty_payload, **args)
+        ret_val, response = self._make_boto_call(
+            action_result, "invoke", False, empty_payload, **args
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -227,7 +249,9 @@ class AwsLambdaConnector(BaseConnector):
         summary = action_result.update_summary({})
         if response.get("FunctionError"):
             summary["status"] = "Lambda invoked and returned FunctionError"
-            return action_result.set_status(phantom.APP_ERROR, "Lambda invoked and returned FunctionError")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Lambda invoked and returned FunctionError"
+            )
         else:
             summary["status"] = "Successfully invoked lambda"
 
@@ -237,7 +261,9 @@ class AwsLambdaConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client(action_result, param):
             return action_result.get_status()
@@ -278,7 +304,9 @@ class AwsLambdaConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client(action_result, param):
             return action_result.get_status()
@@ -293,7 +321,12 @@ class AwsLambdaConnector(BaseConnector):
         qualifier = param.get("qualifier")
         revision_id = param.get("revision_id")
 
-        args = {"FunctionName": function_name, "StatementId": statement_id, "Action": action, "Principal": principal}
+        args = {
+            "FunctionName": function_name,
+            "StatementId": statement_id,
+            "Action": action,
+            "Principal": principal,
+        }
         if source_arn:
             args["SourceArn"] = source_arn
         if source_account:
@@ -323,7 +356,9 @@ class AwsLambdaConnector(BaseConnector):
     def _handle_remove_permission(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client(action_result, param):
             return action_result.get_status()
