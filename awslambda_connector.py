@@ -31,7 +31,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # Usage of the consts file is recommended
-from awslambda_consts import *
+import awslambda_consts as consts
 
 
 class RetVal(tuple):
@@ -426,7 +426,7 @@ class AwsLambdaConnector(BaseConnector):
         # get the asset config
         config = self.get_config()
 
-        self._region = LAMBDA_REGION_DICT.get(config[LAMBDA_JSON_REGION])
+        self._region = consts.LAMBDA_REGION_DICT.get(config[consts.LAMBDA_JSON_REGION])
 
         self._proxy = {}
         env_vars = config.get("_reserved_environment_variables", {})
@@ -438,18 +438,18 @@ class AwsLambdaConnector(BaseConnector):
         if config.get("use_role"):
             credentials = self._handle_get_ec2_role()
             if not credentials:
-                return self.set_status(phantom.APP_ERROR, EC2_ROLE_CREDENTIALS_FAILURE_MSG)
+                return self.set_status(phantom.APP_ERROR, consts.EC2_ROLE_CREDENTIALS_FAILURE_MSG)
             self._access_key = credentials.access_key
             self._secret_key = credentials.secret_key
             self._session_token = credentials.token
 
             return phantom.APP_SUCCESS
 
-        self._access_key = config.get(LAMBDA_JSON_ACCESS_KEY)
-        self._secret_key = config.get(LAMBDA_JSON_SECRET_KEY)
+        self._access_key = config.get(consts.LAMBDA_JSON_ACCESS_KEY)
+        self._secret_key = config.get(consts.LAMBDA_JSON_SECRET_KEY)
 
         if not (self._access_key and self._secret_key):
-            return self.set_status(phantom.APP_ERROR, LAMBDA_BAD_ASSET_CONFIG_MSG)
+            return self.set_status(phantom.APP_ERROR, consts.LAMBDA_BAD_ASSET_CONFIG_MSG)
 
         return phantom.APP_SUCCESS
 
