@@ -1,4 +1,4 @@
-# File: awslambda_connector.py
+# This source file is awslambda_connector.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #
